@@ -13,45 +13,57 @@ interface FooterData {
   phone: string;
   email: string;
   whatsapp_message: string;
-  services: string[];
 }
 
 export default function Footer() {
   const { navigateTo } = useNavigation();
   const [footerData, setFooterData] = useState<FooterData | null>(null);
+  const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Load footer data dari Supabase
+  // Load footer data dan services dari Supabase
   useEffect(() => {
     const loadFooterData = async () => {
       try {
-        const { data, error } = await supabase
+        // Load footer settings
+        const { data: footerSettings, error: footerError } = await supabase
           .from('footer_settings')
           .select('*')
           .eq('id', 1)
           .single();
 
-        if (error) {
-          console.error('Error loading footer:', error);
-          return;
+        if (footerError) {
+          console.error('Error loading footer:', footerError);
         }
 
-        if (data) {
+        if (footerSettings) {
           setFooterData({
-            company_name: data.company_name,
-            company_tagline: data.company_tagline,
-            company_description: data.company_description,
-            instagram_url: data.instagram_url,
-            facebook_url: data.facebook_url,
-            address: data.address,
-            phone: data.phone,
-            email: data.email,
-            whatsapp_message: data.whatsapp_message || 'Halo, saya ingin bertanya tentang layanan konveksi.',
-            services: typeof data.services === 'string' 
-              ? JSON.parse(data.services) 
-              : data.services
+            company_name: footerSettings.company_name,
+            company_tagline: footerSettings.company_tagline,
+            company_description: footerSettings.company_description,
+            instagram_url: footerSettings.instagram_url,
+            facebook_url: footerSettings.facebook_url,
+            address: footerSettings.address,
+            phone: footerSettings.phone,
+            email: footerSettings.email,
+            whatsapp_message: footerSettings.whatsapp_message || 'Halo, saya ingin bertanya tentang layanan konveksi.',
           });
         }
+
+        // Load services dari database
+        const { data: servicesData, error: servicesError } = await supabase
+          .from('services')
+          .select('id, title')
+          .order('id', { ascending: true });
+
+        if (servicesError) {
+          console.error('Error loading services:', servicesError);
+        }
+
+        if (servicesData) {
+          setServices(servicesData);
+        }
+
       } catch (error) {
         console.error('Error:', error);
       } finally {
@@ -61,8 +73,8 @@ export default function Footer() {
 
     loadFooterData();
 
-    // Real-time subscription untuk auto-update saat ada perubahan
-    const channel = supabase
+    // Real-time subscription untuk auto-update footer settings
+    const footerChannel = supabase
       .channel('footer_changes')
       .on(
         'postgres_changes',
@@ -85,23 +97,45 @@ export default function Footer() {
               phone: newData.phone,
               email: newData.email,
               whatsapp_message: newData.whatsapp_message || 'Halo, saya ingin bertanya tentang layanan konveksi.',
-              services: typeof newData.services === 'string'
-                ? JSON.parse(newData.services)
-                : newData.services
             });
           }
         }
       )
       .subscribe();
 
+    // Real-time subscription untuk auto-update services
+    const servicesChannel = supabase
+      .channel('services_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'services'
+        },
+        async () => {
+          console.log('Services updated, reloading...');
+          const { data } = await supabase
+            .from('services')
+            .select('id, title')
+            .order('id', { ascending: true });
+          
+          if (data) {
+            setServices(data);
+          }
+        }
+      )
+      .subscribe();
+
     return () => {
-      supabase.removeChannel(channel);
+      supabase.removeChannel(footerChannel);
+      supabase.removeChannel(servicesChannel);
     };
   }, []);
 
   // Fallback data saat loading atau error
   const defaultData: FooterData = {
-    company_name: 'TailorJogja',
+    company_name: 'Konveksi',
     company_tagline: 'Premium Garment',
     company_description: 'Spesialis konveksi premium dengan kualitas jahitan terbaik dan layanan profesional sejak 2013.',
     instagram_url: 'https://instagram.com',
@@ -110,17 +144,19 @@ export default function Footer() {
     phone: '+62 812-3456-7890',
     email: 'info@tailorjogja.com',
     whatsapp_message: 'Halo TailorJogja, saya ingin bertanya tentang layanan konveksi.',
-    services: [
-      'Jas & Blazer',
-      'Almamater',
-      'Jaket & Hoodie',
-      'Celana Custom',
-      'Seragam Kantor',
-      'Kaos Polo'
-    ]
   };
 
+  const defaultServices = [
+    'Jas & Blazer',
+    'Almamater',
+    'Jaket & Hoodie',
+    'Celana Custom',
+    'Seragam Kantor',
+    'Kaos Polo'
+  ];
+
   const data = footerData || defaultData;
+  const displayServices = services.length > 0 ? services : defaultServices.map((title, index) => ({ id: index, title }));
 
   // Fungsi untuk format nomor WhatsApp dengan pesan otomatis
   const getWhatsAppUrl = (phone: string, message: string): string => {
@@ -217,16 +253,17 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Services - Dynamic */}
+          {/* Services - Dynamic from Database */}
           <div>
             <h3 className="font-semibold text-[#D4AF37] mb-4">Layanan</h3>
             <ul className="space-y-2 text-sm">
-              {data.services.map((service, index) => (
+              {displayServices.map((service) => (
                 <li 
-                  key={index} 
+                  key={service.id} 
+                  onClick={() => navigateTo('services')}
                   className="hover:text-[#D4AF37] transition-colors cursor-pointer"
                 >
-                  {service}
+                  {service.title}
                 </li>
               ))}
             </ul>

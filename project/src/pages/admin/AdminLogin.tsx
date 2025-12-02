@@ -102,7 +102,6 @@ export default function AdminLogin() {
               </label>
               <input
                 className="w-full p-3 rounded-lg bg-slate-700/50 text-white border border-slate-600 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                placeholder="admin@tailorjogja.com"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

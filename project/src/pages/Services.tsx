@@ -1,104 +1,66 @@
+import { useState, useEffect } from 'react';
 import { Briefcase, Shirt, Wind, Scissors, TrendingUp, Check } from 'lucide-react';
 import { useNavigation } from '../context/NavigationContext';
+import { supabase } from '../lib/supabase';
+
+type ServiceItem = {
+  id: number;
+  title: string;
+  description: string;
+  icon: string;
+  image_url: string;
+};
 
 export default function Services() {
   const { navigateTo } = useNavigation();
+  const [services, setServices] = useState<ServiceItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const services = [
-    {
-      icon: Briefcase,
-      title: 'Jas & Blazer Premium',
-      image: 'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Layanan pembuatan jas dan blazer custom dengan kualitas jahitan premium untuk kebutuhan formal dan semi-formal Anda.',
-      features: [
-        'Jas formal pria & wanita',
-        'Blazer kantor & event',
-        'Jas wedding & acara khusus',
-        'Custom fit sesuai ukuran',
-        'Pilihan bahan wool, polyester, linen',
-        'Konsultasi desain gratis',
-      ],
-      priceRange: 'Mulai dari Rp 500.000',
-    },
-    {
-      icon: Shirt,
-      title: 'Almamater',
-      image: 'https://images.pexels.com/photos/8148577/pexels-photo-8148577.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Spesialis pembuatan almamater kampus dan sekolah dengan jahitan rapi dan bahan berkualitas tinggi.',
-      features: [
-        'Almamater SMA & Universitas',
-        'Jas lab & praktikum',
-        'Toga wisuda',
-        'Bordir nama & logo',
-        'Berbagai pilihan warna',
-        'Paket hemat untuk angkatan',
-      ],
-      priceRange: 'Mulai dari Rp 250.000',
-    },
-    {
-      icon: Wind,
-      title: 'Jaket & Hoodie',
-      image: 'https://images.pexels.com/photos/7679454/pexels-photo-7679454.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Pembuatan jaket dan hoodie custom untuk organisasi, komunitas, perusahaan, atau kebutuhan personal.',
-      features: [
-        'Jaket varsity & bomber',
-        'Hoodie fleece & zipper',
-        'Jaket windbreaker',
-        'Sablon & bordir custom',
-        'Desain logo khusus',
-        'Minimal order 20 pcs',
-      ],
-      priceRange: 'Mulai dari Rp 150.000',
-    },
-    {
-      icon: Scissors,
-      title: 'Celana Custom',
-      image: 'https://images.pexels.com/photos/1040945/pexels-photo-1040945.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Layanan pembuatan celana custom dengan berbagai model dan bahan pilihan sesuai kebutuhan Anda.',
-      features: [
-        'Celana kantor formal',
-        'Celana chino & cargo',
-        'Celana jogger',
-        'Custom pola & ukuran',
-        'Bahan katun, drill, jeans',
-        'Garansi ukuran pas',
-      ],
-      priceRange: 'Mulai dari Rp 120.000',
-    },
-    {
-      icon: TrendingUp,
-      title: 'Seragam Kantor',
-      image: 'https://images.pexels.com/photos/1020585/pexels-photo-1020585.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Solusi seragam korporat untuk perusahaan dengan desain profesional dan kualitas terjamin.',
-      features: [
-        'Kemeja kantor pria & wanita',
-        'Seragam lapangan',
-        'Batik seragam custom',
-        'Logo & bordir perusahaan',
-        'Paket bundling hemat',
-        'Layanan antar untuk qty besar',
-      ],
-      priceRange: 'Mulai dari Rp 85.000',
-    },
-    {
-      icon: Shirt,
-      title: 'Kaos Polo',
-      image: 'https://images.pexels.com/photos/8532616/pexels-photo-8532616.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Pembuatan kaos polo premium untuk event, promosi, atau seragam dengan berbagai pilihan bahan.',
-      features: [
-        'Polo shirt cotton combed',
-        'Polo pique premium',
-        'Sablon & bordir berkualitas',
-        'Custom desain & warna',
-        'Minimal order 50 pcs',
-        'Harga grosir kompetitif',
-      ],
-      priceRange: 'Mulai dari Rp 45.000',
-    },
-  ];
+  // Load services dari database
+  useEffect(() => {
+    loadServices();
+  }, []);
+
+  async function loadServices() {
+    setLoading(true);
+    
+    const { data, error } = await supabase
+      .from('services')
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (!error && data) {
+      setServices(data);
+    } else {
+      console.error('Error loading services:', error);
+    }
+    
+    setLoading(false);
+  }
+
+  // Mapping icon dari string ke komponen
+  const iconMap: { [key: string]: any } = {
+    'Briefcase': Briefcase,
+    'Shirt': Shirt,
+    'Wind': Wind,
+    'Scissors': Scissors,
+    'TrendingUp': TrendingUp,
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen pt-20 bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-[#D4AF37] mx-auto mb-4"></div>
+          <p className="text-[#0A1F44] text-lg font-semibold">Memuat layanan...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pt-20">
+      {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-[#0A1F44] to-[#0D2557] text-white">
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-6">Layanan Konveksi Kami</h1>
@@ -108,56 +70,69 @@ export default function Services() {
         </div>
       </section>
 
+      {/* Services Section - Dynamic */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
-          <div className="space-y-16">
-            {services.map((service, index) => (
-              <div
-                key={index}
-                className={`flex flex-col ${
-                  index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
-                } gap-8 items-center`}
-              >
-                <div className="w-full lg:w-1/2">
-                  <img
-                    src={service.image}
-                    alt={service.title}
-                    className="w-full h-[400px] object-cover rounded-2xl shadow-lg"
-                  />
-                </div>
-                <div className="w-full lg:w-1/2">
-                  <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-[#D4AF37] to-[#B8941F] rounded-xl mb-4">
-                    <service.icon size={28} className="text-white" />
-                  </div>
-                  <h2 className="text-3xl font-bold text-[#0A1F44] mb-4">{service.title}</h2>
-                  <p className="text-gray-600 mb-6">{service.description}</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                    {service.features.map((feature, i) => (
-                      <div key={i} className="flex items-start space-x-2">
-                        <Check size={20} className="text-[#D4AF37] flex-shrink-0 mt-0.5" />
-                        <span className="text-gray-700">{feature}</span>
+          {services.length === 0 ? (
+            <div className="text-center py-20">
+              <div className="text-6xl mb-4">📦</div>
+              <h3 className="text-2xl font-bold text-[#0A1F44] mb-2">
+                Belum Ada Layanan
+              </h3>
+              <p className="text-gray-600">
+                Layanan sedang dalam proses penambahan
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-16">
+              {services.map((service, index) => {
+                const IconComponent = iconMap[service.icon] || Shirt;
+                
+                return (
+                  <div
+                    key={service.id}
+                    className={`flex flex-col ${
+                      index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
+                    } gap-8 items-center`}
+                  >
+                    {/* Image */}
+                    <div className="w-full lg:w-1/2">
+                      <img
+                        src={service.image_url || 'https://via.placeholder.com/800x600?text=No+Image'}
+                        alt={service.title}
+                        className="w-full h-[500px] object-cover rounded-2xl shadow-lg"
+                        onError={(e) => {
+                          e.currentTarget.src = 'https://via.placeholder.com/800x600?text=Image+Error';
+                        }}
+                      />
+                    </div>
+
+                    {/* Content */}
+                    <div className="w-full lg:w-1/2">
+                      <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-[#D4AF37] to-[#B8941F] rounded-xl mb-4">
+                        <IconComponent size={28} className="text-white" />
                       </div>
-                    ))}
+                      <h2 className="text-3xl font-bold text-[#0A1F44] mb-4">{service.title}</h2>
+                      <p className="text-gray-600 mb-6 whitespace-pre-line">{service.description}</p>
+                      
+                      <div>
+                        <button
+                          onClick={() => navigateTo('contact')}
+                          className="bg-[#0A1F44] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#0D2557] transition-colors"
+                        >
+                          Pesan Sekarang
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 inline-block mb-6">
-                    <div className="text-sm text-gray-600 mb-1">Harga</div>
-                    <div className="text-2xl font-bold text-[#D4AF37]">{service.priceRange}</div>
-                  </div>
-                  <div>
-                    <button
-                      onClick={() => navigateTo('contact')}
-                      className="bg-[#0A1F44] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#0D2557] transition-colors"
-                    >
-                      Pesan Sekarang
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
+      {/* Why Choose Us Section */}
       <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
@@ -179,6 +154,7 @@ export default function Services() {
         </div>
       </section>
 
+      {/* CTA Section */}
       <section className="py-16 bg-gradient-to-br from-[#0A1F44] to-[#0D2557] text-white">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">Siap Memesan?</h2>

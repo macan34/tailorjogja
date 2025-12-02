@@ -13,7 +13,6 @@ export default function AdminServicesEditor(): JSX.Element {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     loadServices();
@@ -36,35 +35,7 @@ export default function AdminServicesEditor(): JSX.Element {
     setLoading(false);
   }
 
-  // ============================================================
-  // 🔹 FUNGSI UPLOAD GAMBAR KE STORAGE
-  // ============================================================
-  async function uploadImageAndGetUrl(file: File) {
-    try {
-      const ext = file.name.split(".").pop();
-      const fileName = `service_${Date.now()}.${ext}`;
 
-      setUploading(true);
-
-      const { error: uploadErr } = await supabase.storage
-        .from("services")
-        .upload(fileName, file);
-
-      if (uploadErr) throw uploadErr;
-
-      const { data: urlData } = supabase.storage
-        .from("services")
-        .getPublicUrl(fileName);
-
-      return urlData.publicUrl;
-    } catch (err) {
-      console.error("Upload error:", err);
-      alert("Gagal upload gambar");
-      return null;
-    } finally {
-      setUploading(false);
-    }
-  }
 
   // ============================================================
   // 🔹 UPDATE FIELD SERVICE
@@ -246,7 +217,7 @@ export default function AdminServicesEditor(): JSX.Element {
                   </div>
                 </div>
 
-                {/* Right Column - Image Upload */}
+                {/* Right Column - Image URL Input */}
                 <div>
                   <label className="block text-white/80 text-sm font-medium mb-2">
                     Gambar Layanan
@@ -258,30 +229,29 @@ export default function AdminServicesEditor(): JSX.Element {
                         src={service.image_url}
                         alt={service.title}
                         className="w-full h-48 object-cover"
+                        onError={(e) => {
+                          e.currentTarget.src = "https://via.placeholder.com/400x300?text=Image+Error";
+                        }}
                       />
                     </div>
                   )}
 
-                  <div className="relative">
+                  <div>
+                    <label className="block text-white/60 text-xs mb-2">
+                      URL Gambar
+                    </label>
                     <input
-                      type="file"
-                      accept="image/*"
-                      onChange={async (e) => {
-                        if (!e.target.files) return;
-                        const url = await uploadImageAndGetUrl(e.target.files[0]);
-                        if (url) updateServiceField(service.id, "image_url", url);
-                      }}
-                      disabled={uploading}
-                      className="w-full bg-white/10 border-2 border-dashed border-white/30 rounded-lg px-4 py-6 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#D4AF37] file:text-[#0A1F44] hover:file:bg-[#B8941F] file:cursor-pointer cursor-pointer transition-all"
+                      type="text"
+                      value={service.image_url}
+                      onChange={(e) =>
+                        updateServiceField(service.id, "image_url", e.target.value)
+                      }
+                      placeholder="https://example.com/image.jpg"
+                      className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/50 transition-all"
                     />
-                    {uploading && (
-                      <div className="absolute inset-0 bg-[#0A1F44]/80 backdrop-blur-sm rounded-lg flex items-center justify-center">
-                        <div className="text-center">
-                          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#D4AF37] mx-auto mb-2"></div>
-                          <p className="text-white text-sm">Uploading...</p>
-                        </div>
-                      </div>
-                    )}
+                    <p className="text-white/30 text-xs mt-2">
+                      💡 Masukkan URL gambar dari internet (Imgur, Cloudinary, dll)
+                    </p>
                   </div>
                 </div>
               </div>
@@ -292,7 +262,7 @@ export default function AdminServicesEditor(): JSX.Element {
         {/* Save Button */}
         <div className="mt-8 bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 shadow-xl">
           <button
-            disabled={saving || uploading}
+            disabled={saving}
             onClick={saveAll}
             className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8941F] hover:from-[#B8941F] hover:to-[#D4AF37] text-[#0A1F44] px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >

@@ -89,7 +89,7 @@ export default function Header() {
               TJ
             </div>
             <div>
-              <div className="font-bold text-xl tracking-tight">TailorJogja</div>
+              <div className="font-bold text-xl tracking-tight">Konveksi</div>
               <div className="text-xs text-[#D4AF37]">Premium Garment</div>
             </div>
           </button>

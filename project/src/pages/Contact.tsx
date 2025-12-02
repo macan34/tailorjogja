@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 export default function Contact() {
   const [contactInfo, setContactInfo] = useState<any>(null);
   const [faqs, setFaqs] = useState<any[]>([]);
+  const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   
   const [formData, setFormData] = useState({
@@ -42,6 +43,14 @@ export default function Contact() {
       .order('display_order', { ascending: true });
     
     if (faqData) setFaqs(faqData);
+
+    // Load Services untuk dropdown
+    const { data: servicesData } = await supabase
+      .from('services')
+      .select('id, title')
+      .order('id', { ascending: true });
+    
+    if (servicesData) setServices(servicesData);
 
     setLoading(false);
   };
@@ -314,12 +323,11 @@ Pesan: ${formData.message}
                         className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 outline-none transition-all"
                       >
                         <option value="">Pilih Layanan</option>
-                        <option value="Jas & Blazer">Jas & Blazer</option>
-                        <option value="Almamater">Almamater</option>
-                        <option value="Jaket & Hoodie">Jaket & Hoodie</option>
-                        <option value="Celana Custom">Celana Custom</option>
-                        <option value="Seragam Kantor">Seragam Kantor</option>
-                        <option value="Kaos Polo">Kaos Polo</option>
+                        {services.map((service) => (
+                          <option key={service.id} value={service.title}>
+                            {service.title}
+                          </option>
+                        ))}
                         <option value="Lainnya">Lainnya</option>
                       </select>
                     </div>

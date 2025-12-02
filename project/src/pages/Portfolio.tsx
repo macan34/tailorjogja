@@ -8,7 +8,8 @@ export default function Portfolio() {
   const [portfolioItems, setPortfolioItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const categories = [
+  // Daftar lengkap semua kategori yang mungkin
+  const allCategories = [
     { id: 'all', label: 'Semua' },
     { id: 'jas', label: 'Jas & Blazer' },
     { id: 'almamater', label: 'Almamater' },
@@ -16,6 +17,12 @@ export default function Portfolio() {
     { id: 'celana', label: 'Celana' },
     { id: 'seragam', label: 'Seragam' },
     { id: 'polo', label: 'Kaos Polo' },
+    { id: 'bag', label: 'Bag' },
+    { id: 'apd', label: 'APD' },
+    { id: 'kaos', label: 'Kaos' },
+    { id: 'kaoslengenpanjang', label: 'Kaos Lengan Panjang' },
+    { id: 'kemeja', label: 'Kemeja' },
+    { id: 'kemejapanjang', label: 'Kemeja Panjang' },
   ];
 
   // Load portfolio dari Supabase
@@ -37,6 +44,16 @@ export default function Portfolio() {
     
     setLoading(false);
   };
+
+  // Ambil kategori unik dari portfolio items
+  const availableCategories = Array.from(
+    new Set(portfolioItems.map(item => item.category))
+  );
+
+  // Filter hanya kategori yang memiliki data
+  const categories = allCategories.filter(
+    cat => cat.id === 'all' || availableCategories.includes(cat.id)
+  );
 
   const filteredItems = filter === 'all'
     ? portfolioItems
@@ -127,9 +144,9 @@ export default function Portfolio() {
               {filteredItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group"
+                  className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col h-full"
                 >
-                  <div className="relative overflow-hidden h-64">
+                  <div className="relative overflow-hidden h-64 flex-shrink-0">
                     <img
                       src={item.image}
                       alt={item.title}
@@ -142,17 +159,17 @@ export default function Portfolio() {
                     
                     {/* Category Badge */}
                     <div className="absolute top-4 right-4 bg-[#D4AF37] text-[#0A1F44] px-3 py-1 rounded-full text-xs font-bold shadow-lg">
-                      {categories.find(c => c.id === item.category)?.label || item.category}
+                      {allCategories.find(c => c.id === item.category)?.label || item.category}
                     </div>
                   </div>
                   
-                  <div className="p-6">
+                  <div className="p-6 flex flex-col flex-grow">
                     <div className="text-sm text-[#D4AF37] font-semibold mb-2">
-                      {categories.find(c => c.id === item.category)?.label}
+                      {allCategories.find(c => c.id === item.category)?.label}
                     </div>
                     <h3 className="text-xl font-bold text-[#0A1F44] mb-2">{item.title}</h3>
-                    <p className="text-gray-600 mb-3">{item.description}</p>
-                    <div className="flex items-center justify-between">
+                    <p className="text-gray-600 mb-3 flex-grow">{item.description}</p>
+                    <div className="flex items-center justify-between mt-auto">
                       <span className="text-sm text-gray-500 flex items-center gap-2">
                         <span>👤</span>
                         {item.client || 'Private Client'}
