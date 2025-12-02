@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { useNavigation } from "../../context/NavigationContext";
 
 type ServiceItem = {
   id: number;
@@ -10,6 +11,7 @@ type ServiceItem = {
 };
 
 export default function AdminServicesEditor(): JSX.Element {
+  const { navigateTo } = useNavigation();
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -135,6 +137,22 @@ export default function AdminServicesEditor(): JSX.Element {
     <div className="min-h-screen bg-gradient-to-br from-[#0A1F44] via-[#0d2850] to-[#0A1F44] text-white p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         
+        {/* ✅ TOMBOL KEMBALI KE DASHBOARD */}
+        <button
+          onClick={() => navigateTo('admin')}
+          className="mb-6 flex items-center gap-2 text-white/80 hover:text-[#D4AF37] transition-all duration-300 group"
+        >
+          <svg 
+            xmlns="http://www.w3.org/2000/svg" 
+            className="h-5 w-5 group-hover:-translate-x-1 transition-transform" 
+            viewBox="0 0 20 20" 
+            fill="currentColor"
+          >
+            <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
+          </svg>
+          <span className="font-medium">Kembali ke Dashboard</span>
+        </button>
+
         {/* Header */}
         <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10 shadow-2xl">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">

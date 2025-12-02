@@ -19,11 +19,14 @@ import AdminAbout from "./pages/admin/AdminAbout";
 import AdminHomeEditor from "./pages/admin/AdminHomeEditor";
 import AdminPortfolioEditor from "./pages/admin/AdminPortfolioEditor";
 import AdminContactEditor from "./pages/admin/AdminContactEditor";
-import FooterEditor from "./pages/admin/FooterEditor"; // ✅ TAMBAHAN BARU
-import AdminUserManager from "./pages/admin/AdminUserManager"; // ✅ TAMBAHAN BARU
+import FooterEditor from "./pages/admin/FooterEditor";
+import AdminUserManager from "./pages/admin/AdminUserManager";
 
 function AppContent() {
   const { currentPage } = useNavigation();
+
+  // ✅ Cek apakah halaman saat ini adalah halaman admin
+  const isAdminPage = currentPage.startsWith('admin');
 
   const renderPage = () => {
     switch (currentPage) {
@@ -54,8 +57,8 @@ function AppContent() {
         return <AdminAbout />;
       case "admin_contact":
         return <AdminContactEditor />;
-      case "admin_footer": // ✅ TAMBAHAN BARU
-        return <FooterEditor />; // ✅ TAMBAHAN BARU
+      case "admin_footer":
+        return <FooterEditor />;
       case "admin_users":
         return <AdminUserManager />;
       default:
@@ -67,8 +70,14 @@ function AppContent() {
     <div className="min-h-screen bg-white">
       <Header />
       <main className="pt-20">{renderPage()}</main>
-      <Footer />
-      <WhatsAppButton />
+      
+      {/* ✅ Footer dan WhatsApp button hanya muncul di halaman publik (non-admin) */}
+      {!isAdminPage && (
+        <>
+          <Footer />
+          <WhatsAppButton />
+        </>
+      )}
     </div>
   );
 }

@@ -56,9 +56,12 @@ export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [content, setContent] = useState<HomeContent | null>(null);
   const [loading, setLoading] = useState(true);
+  const [portfolioItems, setPortfolioItems] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
 
   useEffect(() => {
     loadContent();
+    loadPortfolio();
   }, []);
 
   const loadContent = async () => {
@@ -74,6 +77,29 @@ export default function Home() {
       setContent(data);
     }
     setLoading(false);
+  };
+
+  const loadPortfolio = async () => {
+    // Load categories
+    const { data: catData } = await supabase
+      .from("portfolio_categories")
+      .select("*")
+      .order("id", { ascending: true });
+
+    if (catData) {
+      setCategories(catData);
+    }
+
+    // Load portfolio (ambil 6 item terbaru untuk homepage)
+    const { data: portfolioData } = await supabase
+      .from("portfolio")
+      .select("*")
+      .order("id", { ascending: false })
+      .limit(6);
+
+    if (portfolioData) {
+      setPortfolioItems(portfolioData);
+    }
   };
 
   const defaultHeroImages = [
@@ -135,11 +161,11 @@ export default function Home() {
     { name: 'Ahmad Fauzi', company: 'CV Karya Mandiri', text: 'Sudah langganan 3 tahun, selalu puas dengan hasil.', rating: 5 },
   ];
 
-  const portfolioItems = content?.portfolio_items || [
-    { img: 'https://images.pexels.com/photos/1232459/pexels-photo-1232459.jpeg?auto=compress&cs=tinysrgb&w=800', title: 'Jas Corporate Premium', cat: 'Jas & Blazer' },
-    { img: 'https://images.pexels.com/photos/8148577/pexels-photo-8148577.jpeg?auto=compress&cs=tinysrgb&w=800', title: 'Seragam Almamater UGM', cat: 'Almamater' },
-    { img: 'https://images.pexels.com/photos/7679454/pexels-photo-7679454.jpeg?auto=compress&cs=tinysrgb&w=800', title: 'Jaket Varsity Custom', cat: 'Jaket' },
-  ];
+  // Fungsi untuk mendapatkan label kategori berdasarkan ID
+  const getCategoryLabel = (categoryId: string) => {
+    const category = categories.find(cat => cat.id === categoryId);
+    return category ? category.label : categoryId;
+  };
 
   const orderSteps = content?.order_steps || [
     { step: '01', title: 'Konsultasi', desc: 'Hubungi kami untuk konsultasi desain & kebutuhan' },
@@ -150,8 +176,11 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-white text-xl">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0A1F44] to-[#0D2557]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-[#D4AF37] mx-auto mb-4"></div>
+          <div className="text-white text-xl">Memuat halaman...</div>
+        </div>
       </div>
     );
   }
@@ -302,7 +331,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PORTFOLIO */}
+      {/* PORTFOLIO - DYNAMIC FROM DATABASE */}
       <section className="py-20 bg-[#0A1F44] text-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
@@ -312,17 +341,36 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {portfolioItems.map((item, index) => (
-              <div key={index} className="group relative overflow-hidden rounded-xl cursor-pointer" onClick={() => navigateTo('portfolio')}>
-                <img src={item.img} alt={item.title} className="w-full h-72 object-cover group-hover:scale-110 transition-transform duration-500" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44] via-[#0A1F44]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                  <div className="absolute bottom-0 p-6">
-                    <div className="text-[#D4AF37] text-sm font-semibold mb-1">{item.cat}</div>
-                    <h3 className="text-xl font-bold">{item.title}</h3>
+            {portfolioItems.length > 0 ? (
+              portfolioItems.map((item) => (
+                <div key={item.id} className="group relative overflow-hidden rounded-xl cursor-pointer" onClick={() => navigateTo('portfolio')}>
+                  <img 
+                    src={item.image} 
+                    alt={item.title} 
+                    className="w-full h-72 object-cover group-hover:scale-110 transition-transform duration-500"
+                    onError={(e) => {
+                      e.currentTarget.src = 'https://images.pexels.com/photos/1232459/pexels-photo-1232459.jpeg?auto=compress&cs=tinysrgb&w=800';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44] via-[#0A1F44]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute bottom-0 p-6">
+                      <div className="text-[#D4AF37] text-sm font-semibold mb-1">{getCategoryLabel(item.category)}</div>
+                      <h3 className="text-xl font-bold">{item.title}</h3>
+                      {item.client && (
+                        <p className="text-white/80 text-sm mt-2">Klien: {item.client}</p>
+                      )}
+                    </div>
                   </div>
                 </div>
+              ))
+            ) : (
+              // Fallback jika belum ada portfolio
+              <div className="col-span-3 text-center py-12">
+                <div className="text-6xl mb-4">📸</div>
+                <p className="text-gray-300 text-lg mb-2">Portfolio akan segera ditampilkan</p>
+                <p className="text-gray-400 text-sm">Hubungi kami untuk melihat hasil karya kami</p>
               </div>
-            ))}
+            )}
           </div>
           <div className="text-center mt-10">
             <button
